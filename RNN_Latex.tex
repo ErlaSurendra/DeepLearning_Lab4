@@ -1,0 +1,283 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{setspace}
+\geometry{margin=1in}
+
+\title{Implementing Various Recurrent Neural Network Cells Using Basic TensorFlow Ops}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section*{GitHub Link}
+\url{https://github.com/ErlaSurendra/DeepLearning_Lab4.git}
+
+\section{Report Classification Error Over 3 Trials}
+
+In all experiments, GRU had a lower classification error than MGU. This is expected since GRU uses two gates while MGU uses only one.
+
+\subsection*{Effect of Hidden Units}
+
+Increasing hidden units from 128 to 256 improved performance for both models.
+
+\subsection*{Effect of Number of Layers}
+
+Increasing layers from 1 to 2 slightly improves accuracy.
+
+\subsection*{Stability Over Trials}
+
+Standard deviation is nearly zero, indicating stable training.
+
+\section{Implementing GRU and MGU Using Custom Code}
+
+\subsection{Custom GRU Cell}
+\begin{align*}
+z &= \sigma(xW_{z_x} + h_{\text{prev}}W_{z_h} + b_z) \\
+r &= \sigma(xW_{r_x} + h_{\text{prev}}W_{r_h} + b_r) \\
+\hat{h} &= \tanh(xW_{s_x} + (r \odot h_{\text{prev}})W_{s_h} + b_s) \\
+h_{\text{next}} &= (1 - z) \odot h_{\text{prev}} + z \odot \hat{h}
+\end{align*}
+
+\subsection{Custom MGU Cell}
+\begin{align*}
+f &= \sigma(xW_{f_x} + h_{\text{prev}}W_{f_h} + b_f) \\
+\hat{h} &= \tanh(xW_{s_x} + (f \odot h_{\text{prev}})W_{s_h} + b_s) \\
+h_{\text{next}} &= (1 - f) \odot h_{\text{prev}} + f \odot \hat{h}
+\end{align*}
+
+\section{Training vs Test Curve Analysis}
+
+\begin{itemize}
+    \item GRU converges faster and performs better than MGU.
+    \item MGU is simpler but less expressive.
+    \item Models with 256 hidden units and 2 layers perform the best.
+\end{itemize}
+
+\section{Full Training Output Logs}
+
+\begin{verbatim}
+OUTPUT:
+Downloading data from https://storage.googleapis.com/tensorflow/tf-keras-datasets/mnist.npz 
+11490434/11490434 ━━━━━━━━━━━━━━━━━━━━ 0s 0us/step 
+
+=== Running: GRU HU=128 NL=1 ===
+Trial 1/3 - GRU HU=128 NL=1
+Epoch 1/5 train_acc=0.8324 test_acc=0.9423
+Epoch 2/5 train_acc=0.9607 test_acc=0.9687
+Epoch 3/5 train_acc=0.9742 test_acc=0.9779
+Epoch 4/5 train_acc=0.9805 test_acc=0.9821
+Epoch 5/5 train_acc=0.9850 test_acc=0.9824
+Trial 2/3 - GRU HU=128 NL=1
+Epoch 1/5 train_acc=0.8324 test_acc=0.9423
+Epoch 2/5 train_acc=0.9607 test_acc=0.9687
+Epoch 3/5 train_acc=0.9742 test_acc=0.9779
+Epoch 4/5 train_acc=0.9805 test_acc=0.9821
+Epoch 5/5 train_acc=0.9850 test_acc=0.9824
+Trial 3/3 - GRU HU=128 NL=1
+Epoch 1/5 train_acc=0.8324 test_acc=0.9423
+Epoch 2/5 train_acc=0.9607 test_acc=0.9687
+Epoch 3/5 train_acc=0.9742 test_acc=0.9779
+Epoch 4/5 train_acc=0.9805 test_acc=0.9821
+Epoch 5/5 train_acc=0.9850 test_acc=0.9824
+Completed in 2670.5s -> final test acc mean=0.9824 std=0.0000
+
+=== Running: GRU HU=128 NL=2 ===
+Trial 1/3 - GRU HU=128 NL=2
+Epoch 1/5 train_acc=0.8936 test_acc=0.9699
+Epoch 2/5 train_acc=0.9756 test_acc=0.9841
+Epoch 3/5 train_acc=0.9840 test_acc=0.9834
+Epoch 4/5 train_acc=0.9884 test_acc=0.9843
+Epoch 5/5 train_acc=0.9902 test_acc=0.9853
+Trial 2/3 - GRU HU=128 NL=2
+Epoch 1/5 train_acc=0.8936 test_acc=0.9699
+Epoch 2/5 train_acc=0.9756 test_acc=0.9841
+Epoch 3/5 train_acc=0.9840 test_acc=0.9834
+Epoch 4/5 train_acc=0.9884 test_acc=0.9843
+Epoch 5/5 train_acc=0.9902 test_acc=0.9853
+Trial 3/3 - GRU HU=128 NL=2
+Epoch 1/5 train_acc=0.8936 test_acc=0.9699
+Epoch 2/5 train_acc=0.9756 test_acc=0.9841
+Epoch 3/5 train_acc=0.9840 test_acc=0.9834
+Epoch 4/5 train_acc=0.9884 test_acc=0.9843
+Epoch 5/5 train_acc=0.9902 test_acc=0.9853
+Completed in 5385.7s -> final test acc mean=0.9853 std=0.0000
+
+=== Running: GRU HU=256 NL=1 ===
+Trial 1/3 - GRU HU=256 NL=1
+Epoch 1/5 train_acc=0.8819 test_acc=0.9622
+Epoch 2/5 train_acc=0.9712 test_acc=0.9783
+Epoch 3/5 train_acc=0.9811 test_acc=0.9834
+Epoch 4/5 train_acc=0.9861 test_acc=0.9848
+Epoch 5/5 train_acc=0.9884 test_acc=0.9874
+Trial 2/3 - GRU HU=256 NL=1
+Epoch 1/5 train_acc=0.8819 test_acc=0.9622
+Epoch 2/5 train_acc=0.9712 test_acc=0.9783
+Epoch 3/5 train_acc=0.9811 test_acc=0.9834
+Epoch 4/5 train_acc=0.9861 test_acc=0.9848
+Epoch 5/5 train_acc=0.9884 test_acc=0.9874
+Trial 3/3 - GRU HU=256 NL=1
+Epoch 1/5 train_acc=0.8819 test_acc=0.9622
+Epoch 2/5 train_acc=0.9712 test_acc=0.9783
+Epoch 3/5 train_acc=0.9811 test_acc=0.9834
+Epoch 4/5 train_acc=0.9861 test_acc=0.9848
+Epoch 5/5 train_acc=0.9884 test_acc=0.9874
+Completed in 3305.8s -> final test acc mean=0.9874 std=0.0000
+
+=== Running: GRU HU=256 NL=2 ===
+Trial 1/3 - GRU HU=256 NL=2
+Epoch 1/5 train_acc=0.9165 test_acc=0.9746
+Epoch 2/5 train_acc=0.9805 test_acc=0.9834
+Epoch 3/5 train_acc=0.9865 test_acc=0.9874
+Epoch 4/5 train_acc=0.9904 test_acc=0.9862
+Epoch 5/5 train_acc=0.9919 test_acc=0.9881
+Trial 2/3 - GRU HU=256 NL=2
+Epoch 1/5 train_acc=0.9165 test_acc=0.9746
+Epoch 2/5 train_acc=0.9805 test_acc=0.9834
+Epoch 3/5 train_acc=0.9865 test_acc=0.9874
+Epoch 4/5 train_acc=0.9904 test_acc=0.9862
+Epoch 5/5 train_acc=0.9919 test_acc=0.9881
+Trial 3/3 - GRU HU=256 NL=2
+Epoch 1/5 train_acc=0.9165 test_acc=0.9746
+Epoch 2/5 train_acc=0.9805 test_acc=0.9834
+Epoch 3/5 train_acc=0.9865 test_acc=0.9874
+Epoch 4/5 train_acc=0.9904 test_acc=0.9862
+Epoch 5/5 train_acc=0.9919 test_acc=0.9881
+Completed in 7306.8s -> final test acc mean=0.9881 std=0.0000
+
+=== Running: MGU HU=128 NL=1 ===
+Trial 1/3 - MGU HU=128 NL=1
+Epoch 1/5 train_acc=0.7850 test_acc=0.9199
+Epoch 2/5 train_acc=0.9431 test_acc=0.9521
+Epoch 3/5 train_acc=0.9622 test_acc=0.9679
+Epoch 4/5 train_acc=0.9707 test_acc=0.9722
+Epoch 5/5 train_acc=0.9755 test_acc=0.9758
+Trial 2/3 - MGU HU=128 NL=1
+Epoch 1/5 train_acc=0.7850 test_acc=0.9199
+Epoch 2/5 train_acc=0.9431 test_acc=0.9521
+Epoch 3/5 train_acc=0.9622 test_acc=0.9679
+Epoch 4/5 train_acc=0.9707 test_acc=0.9722
+Epoch 5/5 train_acc=0.9755 test_acc=0.9758
+Trial 3/3 - MGU HU=128 NL=1
+Epoch 1/5 train_acc=0.7850 test_acc=0.9199
+Epoch 2/5 train_acc=0.9431 test_acc=0.9521
+Epoch 3/5 train_acc=0.9622 test_acc=0.9679
+Epoch 4/5 train_acc=0.9707 test_acc=0.9722
+Epoch 5/5 train_acc=0.9755 test_acc=0.9758
+Completed in 1939.5s -> final test acc mean=0.9758 std=0.0000
+
+=== Running: MGU HU=128 NL=2 ===
+Trial 1/3 - MGU HU=128 NL=2
+Epoch 1/5 train_acc=0.8723 test_acc=0.9523
+Epoch 2/5 train_acc=0.9664 test_acc=0.9709
+Epoch 3/5 train_acc=0.9776 test_acc=0.9736
+Epoch 4/5 train_acc=0.9825 test_acc=0.9806
+Epoch 5/5 train_acc=0.9863 test_acc=0.9837
+Trial 2/3 - MGU HU=128 NL=2
+Epoch 1/5 train_acc=0.8723 test_acc=0.9523
+Epoch 2/5 train_acc=0.9664 test_acc=0.9709
+Epoch 3/5 train_acc=0.9776 test_acc=0.9736
+Epoch 4/5 train_acc=0.9825 test_acc=0.9806
+Epoch 5/5 train_acc=0.9863 test_acc=0.9837
+Trial 3/3 - MGU HU=128 NL=2
+Epoch 1/5 train_acc=0.8723 test_acc=0.9523
+Epoch 2/5 train_acc=0.9664 test_acc=0.9709
+Epoch 3/5 train_acc=0.9776 test_acc=0.9736
+Epoch 4/5 train_acc=0.9825 test_acc=0.9806
+Epoch 5/5 train_acc=0.9863 test_acc=0.9837
+Completed in 3984.7s -> final test acc mean=0.9837 std=0.0000
+
+=== Running: MGU HU=256 NL=1 ===
+Trial 1/3 - MGU HU=256 NL=1
+Epoch 1/5 train_acc=0.8588 test_acc=0.9549
+Epoch 2/5 train_acc=0.9615 test_acc=0.9736
+Epoch 3/5 train_acc=0.9734 test_acc=0.9795
+Epoch 4/5 train_acc=0.9795 test_acc=0.9809
+Epoch 5/5 train_acc=0.9821 test_acc=0.9808
+Trial 2/3 - MGU HU=256 NL=1
+Epoch 1/5 train_acc=0.8588 test_acc=0.9549
+Epoch 2/5 train_acc=0.9615 test_acc=0.9736
+Epoch 3/5 train_acc=0.9734 test_acc=0.9795
+Epoch 4/5 train_acc=0.9795 test_acc=0.9809
+Epoch 5/5 train_acc=0.9821 test_acc=0.9808
+Trial 3/3 - MGU HU=256 NL=1
+Epoch 1/5 train_acc=0.8588 test_acc=0.9549
+Epoch 2/5 train_acc=0.9615 test_acc=0.9736
+Epoch 3/5 train_acc=0.9734 test_acc=0.9795
+Epoch 4/5 train_acc=0.9795 test_acc=0.9809
+Epoch 5/5 train_acc=0.9821 test_acc=0.9808
+Completed in 2535.5s -> final test acc mean=0.9808 std=0.0000
+
+=== Running: MGU HU=256 NL=2 ===
+Trial 1/3 - MGU HU=256 NL=2
+Epoch 1/5 train_acc=0.9007 test_acc=0.9666
+Epoch 2/5 train_acc=0.9741 test_acc=0.9767
+Epoch 3/5 train_acc=0.9825 test_acc=0.9838
+Epoch 4/5 train_acc=0.9863 test_acc=0.9870
+Epoch 5/5 train_acc=0.9889 test_acc=0.9858
+Trial 2/3 - MGU HU=256 NL=2
+Epoch 1/5 train_acc=0.9007 test_acc=0.9666
+Epoch 2/5 train_acc=0.9741 test_acc=0.9767
+Epoch 3/5 train_acc=0.9825 test_acc=0.9838
+Epoch 4/5 train_acc=0.9863 test_acc=0.9870
+Epoch 5/5 train_acc=0.9889 test_acc=0.9858
+Trial 3/3 - MGU HU=256 NL=2
+Epoch 1/5 train_acc=0.9007 test_acc=0.9666
+Epoch 2/5 train_acc=0.9741 test_acc=0.9767
+Epoch 3/5 train_acc=0.9825 test_acc=0.9838
+Epoch 4/5 train_acc=0.9863 test_acc=0.9870
+Epoch 5/5 train_acc=0.9889 test_acc=0.9858
+Completed in 5462.4s -> final test acc mean=0.9858 std=0.0000
+
+All experiments finished in 32590.9s.
+Summary CSV saved to: experiment_outputs/summary_results.csv
+
+=== SUMMARY TABLE ===
+model  hidden_units  num_layers  mean_test_acc  std_test_acc  mean_test_error  std_test_error
+GRU 128 1 0.9824 0.0000 0.0176 0.0000 experiment_outputs/GRU_hu128_nl1
+GRU 128 2 0.9853 0.0000 0.0147 0.0000 experiment_outputs/GRU_hu128_nl2
+GRU 256 1 0.9874 0.0000 0.0126 0.0000 experiment_outputs/GRU_hu256_nl1
+GRU 256 2 0.9881 0.0000 0.0119 0.0000 experiment_outputs/GRU_hu256_nl2
+MGU 128 1 0.9758 0.0000 0.0242 0.0000 experiment_outputs/MGU_hu128_nl1
+MGU 128 2 0.9837 0.0000 0.0163 0.0000 experiment_outputs/MGU_hu128_nl2
+MGU 256 1 0.9808 0.0000 0.0192 0.0000 experiment_outputs/MGU_hu256_nl1
+\end{verbatim}
+
+\section{Summary Table}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{lccccccc}
+\toprule
+Model & Hidden Units & Layers & Mean Acc & Std Acc & Mean Err & Std Err & Path \\
+\midrule
+GRU & 128 & 1 & 0.9824 & 0.0000 & 0.0176 & 0.0000 & experiment\_outputs/GRU\_hu128\_nl1 \\
+GRU & 128 & 2 & 0.9853 & 0.0000 & 0.0147 & 0.0000 & experiment\_outputs/GRU\_hu128\_nl2 \\
+GRU & 256 & 1 & 0.9874 & 0.0000 & 0.0126 & 0.0000 & experiment\_outputs/GRU\_hu256\_nl1 \\
+GRU & 256 & 2 & 0.9881 & 0.0000 & 0.0119 & 0.0000 & experiment\_outputs/GRU\_hu256\_nl2 \\
+MGU & 128 & 1 & 0.9758 & 0.0000 & 0.0242 & 0.0000 & experiment\_outputs/MGU\_hu128\_nl1 \\
+MGU & 128 & 2 & 0.9837 & 0.0000 & 0.0163 & 0.0000 & experiment\_outputs/MGU\_hu128\_nl2 \\
+MGU & 256 & 1 & 0.9808 & 0.0000 & 0.0192 & 0.0000 & experiment\_outputs/MGU\_hu256\_nl1 \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of GRU and MGU Models Across Configurations}
+\label{tab:gru_mgu_results}
+\end{table}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{image.png}
+    \caption{img1}
+    \label{fig:placeholder}
+\end{figure}
+\section*{Conclusion}
+
+GRU achieves higher accuracy than MGU in all tested configurations.  
+Best-performing model: \textbf{GRU with 256 units and 2 layers}.
+
+\end{document}
